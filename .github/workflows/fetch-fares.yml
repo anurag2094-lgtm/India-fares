@@ -2,8 +2,13 @@ name: Fetch flight fares
 
 on:
   schedule:
-    - cron: "17 1 * * *"   # once a day at 06:47 IST (01:17 UTC)
-  workflow_dispatch:        # adds a "Run workflow" button for manual runs
+    - cron: "17 1 * * *"   # once a day at 06:47 IST (01:17 UTC), rotating date
+  workflow_dispatch:        # "Run workflow" button
+    inputs:
+      travel_dates:
+        description: "Travel date(s), e.g. 2027-01-10 or 2027-01-10,2027-01-17 (leave empty for the automatic date)"
+        required: false
+        default: ""
 
 jobs:
   fetch:
@@ -19,3 +24,4 @@ jobs:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          TRAVEL_DATES: ${{ github.event.inputs.travel_dates }}
