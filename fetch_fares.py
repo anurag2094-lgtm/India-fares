@@ -42,6 +42,28 @@ def travel_date_for_today() -> date:
     return today + timedelta(days=offset)
 
 
+def dates_to_check() -> list[date]:
+    """Dates typed into the Run workflow box (YYYY-MM-DD, comma separated).
+    If the box is empty (or it's the daily scheduled run), use the rotating date."""
+    raw = (os.environ.get("TRAVEL_DATES") or "").strip()
+    if not raw:
+        return [travel_date_for_today()]
+    out = []
+    for part in raw.replace(" ", "").split(","):
+        if not part:
+            continue
+        try:
+            d = date.fromisoformat(part)
+        except ValueError:
+            raise SystemExit(f"'{part}' is not a date. Use the format 2027-01-10.")
+        if d < date.today():
+            raise SystemExit(f"{d} is in the past. Pick today or a later date.")
+        out.append(d)
+    if len(out) > 5:
+        raise SystemExit("Pick at most 5 dates per run (each date uses 6 searches).")
+    return out
+
+
 def search(origin: str, dest: str, when: date, api_key: str) -> dict:
     params = {
         "engine": "google_flights",
@@ -118,19 +140,22 @@ def main() -> int:
     sb_url = os.environ.get("SUPABASE_URL")
     sb_key = os.environ.get("SUPABASE_SECRET_KEY")
 
-    when = travel_date_for_today()
+    dates = dates_to_check()
     checked_at = datetime.now(timezone.utc).isoformat()
-    all_rows, failures = [], 0
+    all_rows, failures, total = [], 0, 0
+    print("Checking travel dates: " + ", ".join(d.isoformat() for d in dates))
 
-    for origin, dest in ROUTES:
-        try:
-            rows = to_rows(search(origin, dest, when, api_key), origin, when, checked_at)
-            print(f"{origin} -> {dest} on {when}: {len(rows)} fares"
-                  + (f", cheapest Rs {min(r['price'] for r in rows):,}" if rows else ""))
-            all_rows += rows
-        except Exception as e:  # keep going if one route fails
-            failures += 1
-            print(f"{origin} -> {dest}: FAILED - {e}")
+    for when in dates:
+        for origin, dest in ROUTES:
+            total += 1
+            try:
+                rows = to_rows(search(origin, dest, when, api_key), origin, when, checked_at)
+                print(f"{origin} -> {dest} on {when}: {len(rows)} fares"
+                      + (f", cheapest Rs {min(r['price'] for r in rows):,}" if rows else ""))
+                all_rows += rows
+            except Exception as e:  # keep going if one route fails
+                failures += 1
+                print(f"{origin} -> {dest} on {when}: FAILED - {e}")
 
     if not all_rows:
         print("No fares found this run.")
@@ -143,7 +168,7 @@ def main() -> int:
         save_to_csv(all_rows)
         print(f"Supabase not set, saved {len(all_rows)} fares to fares_local.csv.")
 
-    return 1 if failures == len(ROUTES) else 0
+    return 1 if failures == total else 0
 
 
 if __name__ == "__main__":
