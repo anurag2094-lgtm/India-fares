@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>India flight fares</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+/* ===== Your Supabase details =====
+   Paste your Project URL and your PUBLISHABLE key (sb_publishable_...).
+   Never put the secret key here: this file is public. */
+const SUPABASE_URL = "https://tyajmxshmozfvnilwrwe.supabase.co";
+const SUPABASE_KEY = "sb_publishable_6XvN-TsKoR2tv23UPxlLNg_b2bpx9Lu";
+</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1412);--ink:light-dark(#101816,#e8efe9);--mut:light-dark(#5b6763,#9aa8a3);--line:light-dark(#e3e8e6,#22302c);--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--ok:light-dark(#0a7a4e,#5fd39a);--card:light-dark(#f5f8f6,#13201d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+.w{max-width:1240px;margin:0 auto;padding:0 16px}
+button,select,input{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{background:var(--g);color:#fff;padding:22px 0 26px}
+.top h1{font-size:clamp(28px,5vw,46px);max-width:20ch}
+.live{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px;color:var(--lime);font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:#9bf07a;display:inline-block;margin-right:6px;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.3}}
+.tg{background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:20px;border-top:1px solid #ffffff33}
+.kpis div{padding:12px 12px 0 0}
+.kpis b{display:block;font:700 clamp(24px,4vw,36px)/1.05 "Inter Tight",sans-serif}
+.kpis span{font-size:13px;color:var(--lime)}
+.sec{margin-top:22px}
+.sec h2{font-size:18px;color:var(--lime);font-weight:600;margin-bottom:8px}
+.bars{display:grid;gap:7px}
+.br{display:grid;grid-template-columns:100px minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:14px}
+.br i{display:block;height:14px;background:var(--lime);border-radius:3px}
+.br i.lo{background:#9bf07a}
+.br em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.wk{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.wk th,.wk td{padding:7px 6px;border-bottom:1px solid #ffffff22;text-align:right}
+.wk th:first-child,.wk td:first-child{text-align:left}
+.wk th{color:var(--lime);font-weight:500}
+.wk td.best{background:#9bf07a;color:#00463c;font-weight:700;border-radius:4px}
+.scroll{overflow-x:auto}
+.ctl{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.ctl .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;align-items:end}
+.ctl label{font-size:13px;color:var(--mut);display:grid;gap:3px}
+.ctl select,.ctl input[type=search]{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--card);color:var(--ink)}
+.ctl input[type=range]{width:100%;min-height:44px;accent-color:var(--g)}
+.chk{display:flex!important;align-items:center;gap:8px;min-height:44px;color:var(--ink)!important;font-size:15px!important}
+.chk input{width:20px;height:20px;accent-color:var(--g)}
+.btn{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+main{padding:16px 0 40px}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut);margin-bottom:8px}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+table.t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.t th{font-size:13px;font-weight:600;color:var(--mut);text-align:left;border-bottom:2px solid var(--ink);padding:0;white-space:nowrap}
+.t th button{all:unset;cursor:pointer;display:block;padding:10px 8px}
+.t th[aria-sort=ascending] button::after{content:" ▲";color:var(--ok)}
+.t th[aria-sort=descending] button::after{content:" ▼";color:var(--ok)}
+.t th.n,.t td.n{text-align:right}
+.t td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.al{font-weight:600}.fn{color:var(--mut);font-size:13px;display:block}
+.fare{font-weight:700;font-size:17px}.lo .fare{color:var(--ok)}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;background:var(--lime);color:#00463c;margin-left:6px;font-weight:600}
+.up{color:var(--coral);font-weight:600}.dn{color:var(--ok);font-weight:600}.fl{color:var(--mut)}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.pg{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:16px;flex-wrap:wrap}
+@media(max-width:600px){.t{font-size:13px}.t thead{display:none}.t tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.t td{display:flow-root;border:0;padding:3px 0 3px 7.5em;text-align:start!important}.t td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--mut)}.br{grid-template-columns:84px minmax(0,1fr) 104px;font-size:13px}}
+</style></head><body>
+
+<header class="top"><div class="w">
+<h1 id="head">Live domestic fares</h1>
+<div class="live"><span><span class="dot"></span><span id="stamp">Loading fares…</span></span>
+<button class="tg" id="now">Refresh</button></div>
+<div class="kpis">
+<div><b id="k1">—</b><span id="k1s">Cheapest fare</span></div>
+<div><b id="k2">—</b><span>Median fare in view</span></div>
+<div><b id="k3">—</b><span>Routes · flights shown</span></div>
+<div><b id="k4">—</b><span>Fares down / up since last check</span></div>
+</div>
+<div class="sec"><h2>Cheapest fare by route</h2><div class="bars" id="bars"></div></div>
+<div class="sec"><h2>How far ahead is cheapest?</h2><div class="scroll"><table class="wk" id="wk"></table></div></div>
+</div></header>
+
+<section class="ctl" aria-label="Filters"><div class="w">
+<label>Search<input type="search" id="q" placeholder="Flight, city, airline"></label>
+<label>From<select id="from"></select></label>
+<label>To<select id="to"></select></label>
+<label>Travel date<select id="date"></select></label>
+<label>Airline<select id="air"></select></label>
+<label>Stops<select id="stops"><option value="">Any</option><option value="0">Non-stop</option><option value="1">1 stop</option><option value="2">2+ stops</option></select></label>
+<label>Departure<select id="slot"><option value="">Any time</option><option value="m">Morning 05–12</option><option value="a">Afternoon 12–17</option><option value="e">Evening 17–21</option><option value="n">Night 21–05</option></select></label>
+<label>Max fare <span id="mxv"></span><input type="range" id="mx" min="1000" max="30000" step="250" value="30000"></label>
+<label class="chk"><input type="checkbox" id="best"> Cheapest per route only</label>
+<button class="btn" id="reset">Reset filters</button>
+</div></section>
+
+<main class="w">
+<div id="msg"></div>
+<div class="meta"><span id="cnt"></span><span>Tap a column to sort</span></div>
+<table class="t" id="tbl"><thead><tr id="hr"></tr></thead><tbody id="tb"></tbody></table>
+<div class="pg" id="pg"></div>
+</main>
+
+<script>
+{
+const CITY={DEL:'Delhi',BOM:'Mumbai',BLR:'Bengaluru',HYD:'Hyderabad',MAA:'Chennai',CCU:'Kolkata',GOI:'Goa (Dabolim)',GOX:'Goa (Mopa)',PNQ:'Pune',AMD:'Ahmedabad',COK:'Kochi',JAI:'Jaipur',LKO:'Lucknow',GAU:'Guwahati',SXR:'Srinagar',IXC:'Chandigarh',TRV:'Thiruvananthapuram'};
+const GROUP={GOI:'GOA',GOX:'GOA'};             // treat both Goa airports as one route
+const gname=c=>c==='GOA'?'Goa':(CITY[c]||c);
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const toM=s=>{const[a,b]=String(s||'0:0').split(':').map(Number);return a*60+(b||0)};
+const dlabel=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+const PER=40;let all=[],cur=[],page=0,sort=[{k:'price',d:1}];
+const COLS=[['airline','Airline'],['route','Route'],['travel_date','Travel date'],['dep_time','Departs'],['duration_mins','Duration','n'],['stops','Stops','n'],['price','Fare','n'],['chg','Change','n']];
+
+async function load(){
+  if(SUPABASE_URL.startsWith('PASTE')||SUPABASE_KEY.startsWith('PASTE')){
+    $('msg').innerHTML='<div class="msg">Add your Supabase Project URL and publishable key at the top of index.html to see fares.</div>';$('stamp').textContent='Not connected';return}
+  $('stamp').textContent='Loading fares…';
+  const since=new Date(Date.now()-35*864e5).toISOString();
+  const url=SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/fares?select=*&checked_at=gte.'+encodeURIComponent(since)+'&order=checked_at.desc&limit=10000';
+  const h={apikey:SUPABASE_KEY};if(SUPABASE_KEY.startsWith('eyJ'))h.Authorization='Bearer '+SUPABASE_KEY;
+  try{
+    const r=await fetch(url,{headers:h});
+    if(!r.ok)throw Error('Supabase said '+r.status+': '+(await r.text()).slice(0,160));
+    all=(await r.json()).map(x=>({...x,dg:GROUP[x.destination]||x.destination,price:+x.price,stops:+x.stops||0,duration_mins:+x.duration_mins||0}));
+    $('msg').innerHTML='';build();
+  }catch(e){$('msg').innerHTML='<div class="msg">Couldn\'t load fares. '+esc(e.message)+'</div>';$('stamp').textContent='Load failed'}
+}
+
+function build(){
+  if(!all.length){$('msg').innerHTML='<div class="msg">No fares yet. They appear after the first scheduled run.</div>';$('stamp').textContent='No data';return}
+  // latest check per route + travel date
+  const lastAt=new Map();
+  all.forEach(r=>{const k=r.origin+r.dg+r.travel_date;if(!lastAt.has(k)||lastAt.get(k)<r.checked_at)lastAt.set(k,r.checked_at)});
+  // previous price of the same flight on the same date
+  const hist=new Map();
+  all.forEach(r=>{const k=r.origin+r.destination+r.flight_no+r.dep_time+r.travel_date;(hist.get(k)||hist.set(k,[]).get(k)).push(r)});
+  const today=new Date().toISOString().slice(0,10);
+  cur=all.filter(r=>lastAt.get(r.origin+r.dg+r.travel_date)===r.checked_at&&r.travel_date>=today).map(r=>{
+    const h=hist.get(r.origin+r.destination+r.flight_no+r.dep_time+r.travel_date).filter(x=>x.checked_at<r.checked_at).sort((a,b)=>a.checked_at<b.checked_at?1:-1);
+    return{...r,route:r.origin+'→'+r.dg,chg:h.length?r.price-h[0].price:0}});
+  const newest=all.reduce((m,r)=>r.checked_at>m?r.checked_at:m,'');
+  $('stamp').textContent='Last checked '+new Date(newest).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  fill('from',[...new Set(cur.map(r=>r.origin))].sort(),'Anywhere',c=>c+' · '+gname(c));
+  fill('to',[...new Set(cur.map(r=>r.dg))].sort(),'Anywhere',c=>gname(c));
+  fill('date',[...new Set(cur.map(r=>r.travel_date))].sort(),'Any date',dlabel);
+  fill('air',[...new Set(cur.map(r=>r.airline))].sort(),'All airlines',x=>x);
+  const mx=Math.ceil(Math.max(...cur.map(r=>r.price),5000)/1000)*1000,el=$('mx'),atMax=+el.value>=+el.max;el.max=mx;if(atMax||+el.value>mx)el.value=mx;
+  weeks();render();
+}
+function fill(id,vals,lab,show){const s=$(id),v=s.value;s.innerHTML='<option value="">'+lab+'</option>'+vals.map(x=>'<option value="'+esc(x)+'">'+esc(show(x))+'</option>').join('');s.value=vals.includes(v)?v:''}
+
+function weeks(){ // cheapest fare per route by how far ahead the trip was
+  const B=[[0,10,'~1 wk'],[11,17,'~2 wks'],[18,25,'~3 wks'],[26,99,'4+ wks']],m=new Map();
+  all.forEach(r=>{const ahead=Math.round((new Date(r.travel_date)-new Date(r.checked_at.slice(0,10)))/864e5);const b=B.findIndex(([a,z])=>ahead>=a&&ahead<=z);if(b<0)return;
+    const k=r.origin+'→'+(GROUP[r.destination]||r.destination);const row=m.get(k)||m.set(k,[null,null,null,null]).get(k);if(row[b]==null||r.price<row[b])row[b]=r.price});
+  const rows=[...m].sort((a,b)=>a[0].localeCompare(b[0]));
+  $('wk').innerHTML=rows.length?'<tr><th>Route</th>'+B.map(b=>'<th>'+b[2]+'</th>').join('')+'</tr>'+rows.map(([k,v])=>{const lo=Math.min(...v.filter(x=>x!=null));
+    return '<tr><td>'+esc(k)+'</td>'+v.map(x=>'<td class="'+(x===lo?'best':'')+'">'+(x==null?'—':fmt(x))+'</td>').join('')+'</tr>'}).join(''):'<tr><td>Builds up over the first week of checks.</td></tr>';
+}
+
+const slotOf=d=>{const m=toM(d);return m>=300&&m<720?'m':m>=720&&m<1020?'a':m>=1020&&m<1260?'e':'n'};
+function view(){
+  const q=$('q').value.trim().toLowerCase(),f=$('from').value,t=$('to').value,dt=$('date').value,a=$('air').value,s=$('stops').value,sl=$('slot').value,mx=+$('mx').value;
+  let v=cur.filter(r=>(!f||r.origin===f)&&(!t||r.dg===t)&&(!dt||r.travel_date===dt)&&(!a||r.airline===a)&&(s===''||(s==='2'?r.stops>=2:String(r.stops)===s))&&(!sl||slotOf(r.dep_time)===sl)&&r.price<=mx&&
+    (!q||[r.airline,r.flight_no,r.origin,r.destination,gname(r.origin),gname(r.dg)].join(' ').toLowerCase().includes(q)));
+  if($('best').checked){const m=new Map();v.forEach(r=>{if(!m.has(r.route)||m.get(r.route).price>r.price)m.set(r.route,r)});v=[...m.values()]}
+  const cmp=(x,y,k)=>k==='dep_time'?toM(x.dep_time)-toM(y.dep_time):typeof x[k]==='string'?String(x[k]).localeCompare(String(y[k])):(x[k]||0)-(y[k]||0);
+  return v.sort((x,y)=>{for(const{k,d}of sort){const c=cmp(x,y,k);if(c)return c*d}return 0});
+}
+function render(){
+  const v=view(),low=new Map();cur.forEach(r=>{const k=r.route+r.travel_date;if(!low.has(k)||low.get(k)>r.price)low.set(k,r.price)});
+  $('hr').innerHTML=COLS.map(([k,l,c])=>{const s=sort.find(x=>x.k===k);return '<th class="'+(c||'')+'" aria-sort="'+(s&&s===sort[0]?(s.d>0?'ascending':'descending'):'none')+'"><button data-k="'+k+'">'+l+'</button></th>'}).join('');
+  const pages=Math.max(1,Math.ceil(v.length/PER));if(page>=pages)page=pages-1;
+  const L=COLS.map(c=>c[1]);
+  $('tb').innerHTML=v.length?v.slice(page*PER,page*PER+PER).map(r=>{const lo=low.get(r.route+r.travel_date)===r.price,c=r.chg;const td=(i,h,n)=>'<td'+(n?' class="n"':'')+' data-l="'+L[i]+'">'+h+'</td>';
+    return '<tr class="'+(lo?'lo':'')+'">'+td(0,'<span class="al">'+esc(r.airline)+'</span><span class="fn">'+esc(r.flight_no)+'</span>')+td(1,'<b>'+esc(r.origin)+' → '+esc(r.destination)+'</b><span class="fn">'+esc(gname(r.origin))+' to '+esc(CITY[r.destination]||r.destination)+'</span>')+
+    td(2,esc(dlabel(r.travel_date)))+td(3,esc(r.dep_time)+' <span class="fn">arr '+esc(r.arr_time)+'</span>')+td(4,r.duration_mins?Math.floor(r.duration_mins/60)+'h '+String(r.duration_mins%60).padStart(2,'0')+'m':'—',1)+
+    td(5,r.stops?r.stops+' stop'+(r.stops>1?'s':''):'Non-stop',1)+td(6,'<span class="fare">'+fmt(r.price)+'</span>'+(lo?'<span class="tag">Lowest</span>':''),1)+
+    td(7,c>0?'<span class="up">▲ '+fmt(c)+'</span>':c<0?'<span class="dn">▼ '+fmt(-c)+'</span>':'<span class="fl">—</span>',1)+'</tr>'}).join(''):'<tr><td colspan="8" class="empty">No flights match these filters.</td></tr>';
+  $('pg').innerHTML=pages>1?'<button class="btn" data-p="-1"'+(page?'':' disabled')+'>Previous</button><span>Page '+(page+1)+' of '+pages+'</span><button class="btn" data-p="1"'+(page<pages-1?'':' disabled')+'>Next</button>':'';
+  $('cnt').textContent=v.length+' of '+cur.length+' flights';
+  const fares=v.map(r=>r.price).sort((a,b)=>a-b),ch=v.reduce((m,r)=>!m||r.price<m.price?r:m,null);
+  $('k1').textContent=ch?fmt(ch.price):'—';$('k1s').textContent=ch?'Cheapest · '+ch.route+', '+dlabel(ch.travel_date):'Cheapest fare';
+  $('k2').textContent=fares.length?fmt(fares[Math.floor(fares.length/2)]):'—';
+  $('k3').textContent=new Set(v.map(r=>r.route)).size+' · '+v.length;
+  $('k4').textContent=cur.filter(r=>r.chg<0).length+' ↓ / '+cur.filter(r=>r.chg>0).length+' ↑';
+  const rl=new Map();v.forEach(r=>{if(!rl.has(r.route)||rl.get(r.route).price>r.price)rl.set(r.route,r)});
+  const top=[...rl.values()].sort((a,b)=>a.price-b.price),mxf=Math.max(...top.map(x=>x.price),1);
+  $('bars').innerHTML=top.map((r,i)=>'<div class="br"><span>'+esc(r.route)+'</span><i class="'+(i?'':'lo')+'" style="width:'+(r.price/mxf*100).toFixed(1)+'%"></i><em>'+fmt(r.price)+' · '+esc(dlabel(r.travel_date).replace(/^\w+, /,''))+'</em></div>').join('')||'<p>No routes in view.</p>';
+  $('head').textContent=ch?'Fares from '+fmt(ch.price)+' across '+rl.size+' routes':'Live domestic fares';
+  $('mxv').textContent=fmt(+$('mx').value);
+}
+$('hr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,ex=sort.find(x=>x.k===k);
+  if(e.shiftKey){if(ex)ex.d*=-1;else sort.push({k,d:1})}else sort=[{k,d:ex&&sort[0]===ex?-ex.d:1}];page=0;render()});
+$('pg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){page+=+b.dataset.p;render();$('tbl').scrollIntoView()}});
+['q','from','to','date','air','stops','slot','mx','best'].forEach(id=>$(id).addEventListener('input',()=>{page=0;render()}));
+$('reset').onclick=()=>{['q','from','to','date','air','stops','slot'].forEach(id=>$(id).value='');$('best').checked=false;$('mx').value=$('mx').max;sort=[{k:'price',d:1}];page=0;render()};
+$('now').onclick=load;
+setInterval(load,10*60*1000);
+load();
+}
+</script>
+</body></html>
